@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Chuyển đổi số & Bình dân học vụ số",
+  "short_name": "Chuyển đổi số",
+  "description": "Hướng dẫn thủ tục của Đảng, kỹ năng số và video từng bước",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#A60000",
+  "theme_color": "#A60000",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

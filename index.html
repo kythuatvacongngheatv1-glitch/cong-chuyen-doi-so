@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A60000">
+<meta name="description" content="Hướng dẫn thủ tục của Đảng, kỹ năng số và video từng bước">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chuyển đổi số">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable-512.png">
+<title>Chuyển đổi số</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #A60000; color: #fff; font: 15px/1.45 system-ui, Roboto, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  [hidden] { display: none !important; }
+  button { font: inherit; border: 0; cursor: pointer; }
+  .gold { background: #FFD700; color: #A60000; font-weight: 700; border-radius: 10px; padding: 10px 16px; min-height: 44px; }
+
+  #splash { position: fixed; inset: 0; z-index: 2; background: #A60000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; transition: opacity .35s; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash img { width: 148px; height: 148px; }
+  #splash p { margin: 0; color: #FFE3E3; max-width: 30ch; }
+
+  #install { position: fixed; z-index: 3; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 440px; margin: auto;
+    display: flex; align-items: center; gap: 12px; padding: 12px; box-sizing: border-box; background: #7A0008;
+    border: 1px solid #FFD70066; border-radius: 16px; box-shadow: 0 12px 32px #0009; }
+  #install img { width: 44px; height: 44px; flex: none; }
+  #install div { flex: 1; min-width: 0; }
+  #install b { display: block; }
+  #install span { font-size: 13px; color: #FFE3E3; }
+  #close { background: none; color: #FFE3E3; font-size: 22px; line-height: 1; width: 44px; height: 44px; margin: -6px -8px -6px -6px; flex: none; }
+</style>
+</head>
+<body>
+<!-- Khung toàn màn hình chứa ứng dụng Apps Script: không hiện dải "Ứng dụng này do một người dùng Google Apps Script tạo" -->
+<iframe id="app" title="Chuyển đổi số" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen></iframe>
+
+<div id="splash" role="status">
+  <img src="icon-512.png" alt="Chuyển đổi số">
+  <p id="msg">Đang mở ứng dụng…</p>
+  <button id="retry" class="gold" hidden>Thử lại</button>
+</div>
+
+<div id="install" hidden>
+  <img src="icon-192.png" alt="">
+  <div><b>Cài app Chuyển đổi số</b><span id="how">Mở nhanh từ màn hình chính</span></div>
+  <button id="add" class="gold" hidden>Cài đặt</button>
+  <button id="close" aria-label="Đóng">×</button>
+</div>
+
+<script>
+const APP_URL = 'https://script.google.com/macros/s/AKfycbwZvz8KOvOZJVDZ-dVcp2KcTIpVqezyr26v21lPpZ9vNUu1z4c1NzlRhvEC2hst23zd/exec';
+const $ = id => document.getElementById(id);
+let started = false;
+
+/* ---- Mở ứng dụng, báo khi mất mạng ---- */
+function openApp() {
+  $('splash').classList.remove('out');
+  if (!APP_URL.startsWith('https://')) { $('msg').textContent = 'Chưa điền URL ứng dụng web trong tệp index.html.'; return; }
+  if (!navigator.onLine) {
+    $('msg').textContent = 'Điện thoại đang mất mạng. Bật Wi-Fi hoặc 4G rồi thử lại.';
+    $('retry').hidden = false;
+    return;
+  }
+  $('msg').textContent = 'Đang mở ứng dụng…';
+  $('retry').hidden = true;
+  started = true;
+  $('app').onload = () => $('splash').classList.add('out');
+  $('app').src = APP_URL;
+}
+$('retry').onclick = openApp;
+addEventListener('online', () => { if (!started) openApp(); });
+openApp();
+
+/* ---- Cài lên màn hình chính ---- */
+const ua = navigator.userAgent;
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const KEY = 'cds-an-goi-y-cai';
+const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+                set() { try { localStorage.setItem(KEY, '1'); } catch (e) {} } };
+let promptEvent = null;
+
+function suggest(text, button, action) {
+  if (installed || store.get()) return;
+  $('how').textContent = text;
+  $('add').hidden = !button;
+  if (button) { $('add').textContent = button; $('add').onclick = action; }
+  $('install').hidden = false;
+}
+$('close').onclick = () => { $('install').hidden = true; store.set(); };
+
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  promptEvent = e;
+  suggest('Mở nhanh từ màn hình chính', 'Cài đặt', async () => {
+    $('install').hidden = true;
+    promptEvent.prompt();
+    await promptEvent.userChoice;
+  });
+});
+addEventListener('appinstalled', () => { $('install').hidden = true; store.set(); });
+
+// Trình duyệt bên trong Zalo, Facebook không cài được app: hướng dẫn mở bằng Chrome
+if (/Android/i.test(ua) && /Zalo|FBAN|FBAV|; wv\)/i.test(ua)) {
+  suggest('Bấm Mở Chrome, hoặc bấm ⋮ rồi chọn mở bằng trình duyệt', 'Mở Chrome', () => {
+    location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+  });
+} else if (/Android/i.test(ua)) {
+  setTimeout(() => { if (!promptEvent) suggest('Bấm menu ⋮ của trình duyệt, chọn “Thêm vào màn hình chính”'); }, 6000);
+} else if (/iPhone|iPad/i.test(ua)) {
+  setTimeout(() => suggest('Mở bằng Safari, bấm Chia sẻ, chọn “Thêm vào MH chính”'), 3000);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
