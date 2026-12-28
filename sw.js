@@ -1,6 +1,6 @@
 // Chỉ lưu phần vỏ của app (trang khung, icon). Nội dung luôn lấy trực tiếp từ Apps Script, không lưu trên máy.
-const CACHE = 'cong-cds-v1';
-const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'cong-cds-v2';
+const SHELL = ['./', 'manifest.webmanifest', 'trong-dong-192.png', 'trong-dong-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
